@@ -70,7 +70,7 @@ div.opt .row{margin-bottom:10px;gap:12px}
 div.opt .row .i{color:var(--accent)}
 div.opt .pastebox{margin:0;background:var(--bg)}
 .search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--field);border-radius:14px;padding:10px 12px;margin-bottom:10px}
-.search input{border:0;outline:0;flex:1;background:none;font-size:15px}
+.search input{border:0;outline:0;flex:1;background:none;font-size:16px}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
@@ -82,7 +82,7 @@ div.opt .pastebox{margin:0;background:var(--bg)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);position:relative;text-align:left;display:block;width:100%}
 .tile{height:92px;display:flex;align-items:center;justify-content:center;font-size:44px;background-size:cover!important;background-position:center!important}
-.hero,.match .t,.jent .t{background-size:cover!important;background-position:center!important}
+.hero,.dthumb,.match .t,.jent .t{background-size:cover!important;background-position:center!important}
 .photorow{display:flex;gap:14px;align-items:center;margin:-4px 0 12px;font-size:13px}
 .photorow button{color:var(--accent);font-weight:600}
 .photorow label{color:var(--accent);font-weight:600;cursor:pointer;padding:10px 0;display:inline-flex;align-items:center;gap:5px}
@@ -121,6 +121,17 @@ h2{font-size:18px;margin:18px 0 8px}
 .field textarea{min-height:110px;resize:vertical}
 .back{font-size:14px;font-weight:600;color:var(--accent);padding:6px 0;display:inline-flex;align-items:center;gap:2px}
 .hero{height:150px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:76px;margin:6px 0 12px}
+.dhead{display:flex;gap:12px;align-items:flex-start;margin:6px 0 8px}
+.dthumb{position:relative;width:84px;height:84px;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:38px;cursor:pointer}
+.dcam{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.dtext{flex:1;min-width:0}
+.dtext h1{margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.dsrc{font-size:13px;margin:4px 0 0}
+.favbtn.icon{width:44px;height:44px;padding:0;justify-content:center;flex:none}
+.dstats{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:2px 0 8px}
+.rrow .rwho{display:flex;align-items:center;gap:6px;font-size:14px}
+.rrow .stars button{font-size:26px;min-width:38px;padding:2px}
 .stats{display:flex;gap:8px;margin:10px 0}
 .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;text-align:center}
 .stat b{display:block;font-size:16px}
@@ -282,6 +293,7 @@ const ICONS={
   trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  more:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
   chevL:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>', chevD:'<path d="m6 9 6 6 6-6"/>',
   alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   ext:'<path d="M7 17 17 7M8 7h9v9"/>',
@@ -332,8 +344,10 @@ const SYS='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sa
 const JAK='"Plus Jakarta Sans",'+SYS;
 const FONTS={ jakarta:{body:JAK,head:JAK} };
 function applyLook(){ document.documentElement.toggleAttribute('data-dark',isDark()); const st=document.documentElement.style; const pal=THEMES[isDark()?'dark':'light']; const tc=document.querySelector('meta[name=theme-color]'); if(tc) tc.content=pal.bg; Object.entries(pal).forEach(([k,v])=>st.setProperty('--'+k,v)); st.setProperty('--body',FONTS[S.font].body); st.setProperty('--head',FONTS[S.font].head); }
-function tileStyle(r){ return r.photo?`background:url(${r.photo})`:`background:color-mix(in srgb, ${r.color} var(--tilemix), var(--card))`; }
-function tileText(r){ return r.photo?'':r.emoji; }
+const safeColor=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#f3d9d3';
+const safePhoto=u=>{ const x=String(u||''); return /^https:\/\//i.test(x)&&!/[\s"'()\\<>]/.test(x)?x:''; };
+function tileStyle(r){ const ph=r.photo&&safePhoto(r.photo); return ph?`background:url(${ph})`:`background:color-mix(in srgb, ${safeColor(r.color)} var(--tilemix), var(--card))`; }
+function tileText(r){ return r.photo&&safePhoto(r.photo)?'':esc(r.emoji); }
 function genCode(){ const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let o=''; for(let i=0;i<4;i++) o+=c[Math.floor(Math.random()*c.length)]; return 'PIZ-'+o; }
 let trash=[]; let active=null;
 const myBooks = k => S.books.filter(b=>b.members.includes(k));
@@ -429,9 +443,10 @@ function render(){
   const shopLeft=S.shop.filter(i=>!i.done).length, todoLeft=recipes.filter(needsWork).length;
   $('#nav').innerHTML = !member ? '' : tabs.map(([k,i,l])=>`<button class="${k==='add'?'add':''} ${S.tab===k&&!S.view?'on':''}" data-act="tab" data-v="${k}" style="position:relative" ${k==='add'?'aria-label="Add a recipe"':''} ${S.tab===k&&!S.view?'aria-current="page"':''}><span class="ic">${ic(i,k==='add'?26:23,'')}</span>${k==='add'?'':l}${k==='shop'&&shopLeft?`<i class="badge">${shopLeft}</i>`:''}${k==='todo'&&todoLeft?`<i class="badge">${todoLeft}</i>`:''}</button>`).join('');
   const main=$('#main'); const screenKey=S.view?'v'+S.view:S.tab; const sameScreen=(screenKey===lastScreenKey); const prevScreenKey=lastScreenKey; lastScreenKey=screenKey; let scroll=sameScreen?main.scrollTop:0; if(!sameScreen&&!S.view&&/^v/.test(prevScreenKey||'')&&S.retScroll&&S.retScroll.tab===S.tab){ scroll=S.retScroll.top; S.retScroll=null; }
+  const ub=(S.unsaved&&member&&!S.offline)?`<div class="note warn" role="status" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span><b>Not saved yet.</b> Your last change hasn't reached the book. Keep Pizzico open; it keeps trying.</span><button data-act="retrysave" style="padding:8px;margin:-8px;font-weight:700;color:var(--accent)">Try now</button></div>`:'';
   const nb=S.notice[S.me]?`<div class="note" style="display:flex;gap:8px;justify-content:space-between"><span>${esc(S.notice[S.me])}</span><button data-act="dismissnotice" aria-label="Dismiss" style="padding:6px;margin:-6px">${ic('x',16)}</button></div>`:'';
   const ob=S.offline&&member?`<div class="note" role="status" style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span><b>Offline.</b> Showing your recipes as of ${esc(snapWhen())}. You can read, search and cook; adding and editing need a connection.</span><button data-act="retryonline" style="padding:8px;margin:-8px;font-weight:700;color:var(--accent)">Try again</button></div>`:'';
-  main.innerHTML = ob + nb + (!member ? viewOnboard() : S.view ? viewDetail(byId(S.view)) : (({library:viewLibrary,cant:viewCant,add:viewAdd,plan:viewPlan,shop:viewShop,trash:viewTrash,todo:viewTodo,favs:viewFavs})[S.tab]||viewLibrary)());
+  main.innerHTML = ob + ub + nb + (!member ? viewOnboard() : S.view ? viewDetail(byId(S.view)) : (({library:viewLibrary,cant:viewCant,add:viewAdd,plan:viewPlan,shop:viewShop,trash:viewTrash,todo:viewTodo,favs:viewFavs})[S.tab]||viewLibrary)());
   main.style.scrollBehavior='auto'; main.scrollTop = scroll; main.style.scrollBehavior='';
   if(S.scrollTo){ const w=S.scrollTo; S.scrollTo=null; main.scrollTop=0; if(w==='met'){ const t=main.querySelector('[data-in=d_met]'); if(t){ t.scrollIntoView({block:'center'}); try{t.focus({preventScroll:true});}catch(e){} } } }
   $('#overlay').innerHTML = (member&&S.sheet?viewSheet():'') + (S.cook?viewCook():'') + (S.toast?`<div class="toast" role="status" aria-live="polite">${esc(S.toast)}${S.toastUndo?` <button data-act="undodel" style="margin:-8px -6px -8px 6px;padding:8px 6px;color:var(--toast-link);font-weight:700">Undo</button>`:''}</div>`:'');
@@ -450,13 +465,13 @@ function a11yPass(){
   document.querySelectorAll('#phone .chip[data-act=togf], #phone .chip[data-act=favonly], #phone .chip[data-act=dtog], #phone .tabs button, #phone .ttabs button').forEach(el=>el.setAttribute('aria-pressed',el.classList.contains('on')));
 }
 function card(r){
-  const hs = Object.keys(r.favs).filter(k=>r.favs[k]).map(k=>`<span class="heart ${USERS[k].cls}">${USERS[k].initial}</span>`).join('');
+  const hs = Object.keys(r.favs).filter(k=>r.favs[k]).map(k=>`<span class="heart ${USERS[k].cls}">${esc(USERS[k].initial)}</span>`).join('');
   const av=avgStars(r);
   return `<button class="card" data-act="open" data-v="${r.id}">
     <div class="tile" aria-hidden="true" style="${tileStyle(r)}">${tileText(r)}</div>
     <div class="hearts">${hs}</div>
     <div class="body"><h3>${esc(r.title)}</h3>
-    <div class="meta"><span>${ic('clock',13)} ${fmtTime(r.time)}</span><span>${esc(r.effort)}</span></div>
+    <div class="meta">${isLinkOnly(r)?`<span>${ic('link',13)} Link only</span>`:`<span>${ic('clock',13)} ${fmtTime(r.time)}</span><span>${esc(r.effort)}</span>`}</div>
     <div class="rate">${av?`<span class="st">${stars(av)}</span> ${av.toFixed(1)}`:'Not rated yet'}${r.needsMethod?' · Needs method':''}</div></div></button>`;
 }
 
@@ -481,32 +496,29 @@ function viewDetail(r){
   const rxRow=(obj,act,extra='')=>REACTS.map(e=>{const who=(obj[e]||[]); return `<button class="${who.includes(me)?'mine':''}" data-act="${act}" data-e="${e}" ${extra}>${e}${who.length?' '+who.length:''}</button>`}).join('');
   return `
   <button class="back" data-act="back">${ic('chevL',16)}Back</button>
-  <div class="hero" aria-hidden="true" style="${tileStyle(r)}">${tileText(r)}</div>
-  <div class="photorow">${r.photo?`<label for="photoin">${ic('camera',15)}Change photo</label><button data-act="photorm">Remove photo</button>`:`<label for="photoin">${ic('camera',15)}Add a photo</label><span class="muted">Shows instead of the emoji</span>`}<input id="photoin" type="file" accept="image/*" hidden></div>
-  <div class="row between"><h1 style="margin:0;font-size:22px;line-height:1.2">${esc(r.title)}</h1></div>
-  <div class="muted" style="margin:4px 0 8px">Saved from ${esc(r.source)} by ${USERS[r.added].name}${r.editedBy?` · edited by ${USERS[r.editedBy].name}`:''}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Open original ${ic('ext',13)}</a>`:''}</div>
+  <div class="dhead">
+    <label for="photoin" class="dthumb" style="${tileStyle(r)}" aria-label="${r.photo?'Change photo':'Add a photo'}">${tileText(r)}<span class="dcam" aria-hidden="true">${ic('camera',13)}</span></label>
+    <input id="photoin" type="file" accept="image/*" hidden>
+    <div class="dtext"><h1>${esc(r.title)}</h1>
+      <div class="muted dsrc">Saved from ${esc(r.source)} by ${esc(USERS[r.added].name)}${r.editedBy?` · edited by ${esc(USERS[r.editedBy].name)}`:''}${r.url&&/^https?:\/\//i.test(r.url)?` · <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Open original ${ic('ext',13)}</a>`:''}</div>
+      ${(()=>{const n=Object.keys(r.favs).filter(k=>k!==me&&r.favs[k]).map(k=>USERS[k].name); return n.length?`<div class="muted dsrc">${esc(n.join(' & '))} ${n.length>1?'like':'likes'} this too</div>`:''})()}
+    </div>
+    <button class="favbtn icon ${r.favs[me]?'on':''}" data-act="fav" data-v="${r.id}" aria-label="${r.favs[me]?'Remove from favourites':'Add to favourites'}" aria-pressed="${r.favs[me]?'true':'false'}">${r.favs[me]?ic('heart',20,'fill'):ic('heart',20)}</button>
+  </div>
   ${r.needsMethod?`<div class="note warn">${ic('alert',15)} <b>No method yet.</b> The post didn’t include one (it’s probably in the video). Tap Edit to add the steps.${r.fromPost?`<div style="white-space:pre-line;margin-top:6px"><b>From the post:</b>\n${esc(fixTemp(r.fromPost))}</div>`:''}</div>`:''}
   ${(!r.method.length&&!r.ingredients.length)?`<div class="note">${ic('link',14)} Only the link is saved so far. Tap Edit to add the ingredients and steps.</div>`:''}
-  <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap">
-    <button class="favbtn ${r.favs[me]?'on':''}" data-act="fav" data-v="${r.id}">${r.favs[me]?ic('heart',16,'fill')+'Favourited':ic('heart',16)+'Favourite'}</button>
-    ${(()=>{const n=Object.keys(r.favs).filter(k=>k!==me&&r.favs[k]).map(k=>USERS[k].name); return n.length?`<span class="muted">${esc(n.join(' & '))} ${n.length>1?'like':'likes'} this too</span>`:''})()}
-  </div>
-  <div style="margin-top:8px">${[...r.meals.map(t=>`<span class="tag">${t}</span>`),...r.mains.map(t=>`<span class="tag alt">${t}</span>`),...r.diets.map(t=>`<span class="tag alt">${t}</span>`),r.cuisine?`<span class="tag cu">${r.cuisine}</span>`:'',...r.custom.map(t=>`<span class="tag cs">#${esc(t)}</span>`)].join('')}</div>
-  <div class="stats"><div class="stat"><b>${fmtTime(r.time)}</b><span>Time</span></div><div class="stat"><b>${r.effort}</b><span>Effort</span></div><div class="stat"><b>${cur}</b><span>Serves</span></div><div class="stat"><b>${avgStars(r)?avgStars(r).toFixed(1)+' ★':'–'}</b><span>Rating</span></div></div>
-
-  <h2 style="margin:14px 0 4px">Ratings</h2>
+  ${(()=>{const t=[...r.meals.map(t=>`<span class="tag">${esc(t)}</span>`),...r.mains.map(t=>`<span class="tag alt">${esc(t)}</span>`),...r.diets.map(t=>`<span class="tag alt">${esc(t)}</span>`),r.cuisine?`<span class="tag cu">${esc(r.cuisine)}</span>`:'',...r.custom.map(t=>`<span class="tag cs">#${esc(t)}</span>`)].join(''); return t?`<div>${t}</div>`:''})()}
+  ${(()=>{const parts=[]; if(!isLinkOnly(r)){ parts.push(fmtTime(r.time), esc(r.effort), 'Serves '+cur); } if(avgStars(r)) parts.push(avgStars(r).toFixed(1)+' ★'); return parts.length?`<div class="dstats">${parts.join(' · ')}</div>`:''})()}
+  <div class="rrow" aria-label="Ratings">
   ${[...new Set([me,...((S.book&&S.book.members)||[])])].map(k=>{ const n=(r.ratings||{})[k]||0, mine=k===me;
-    return `<div class="row between" style="padding:2px 0"><b style="color:var(--${USERS[k].cls});font-weight:600">${esc(USERS[k].name)}${mine?' (you)':''}</b>${mine
-      ? `<div class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(i=>`<button class="${n>=i?'on':''}" data-act="rate" data-v="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${n===i}">${n>=i?'★':'☆'}</button>`).join('')}</div>`
-      : (n?`<span style="color:var(--gold);font-size:22px;letter-spacing:1px">${stars(n)}</span>`:`<span class="muted">Not rated yet</span>`)}</div>`; }).join('')}
-  <div class="row" style="gap:8px;margin-top:10px">
-    ${r.method.length&&!r.needsMethod?`<button class="btn" data-act="cookmode" data-v="${r.id}">${ic('chef',18)}Cook mode</button>`:''}
-    ${FEATURES.plan?`<button class="btn ghost" data-act="sheet" data-v="planadd" aria-label="Add to plan" style="width:auto;padding:12px 14px">${ic('calendar',18)}</button>`:''}
+    return mine
+      ? `<div class="rwho"><b style="color:var(--${USERS[k].cls});font-weight:600">You</b><div class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(i=>`<button class="${n>=i?'on':''}" data-act="rate" data-v="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${n===i}">${n>=i?'★':'☆'}</button>`).join('')}</div></div>`
+      : `<div class="rwho"><b style="color:var(--${USERS[k].cls});font-weight:600">${esc(USERS[k].name)}</b>${n?`<span style="color:var(--gold);font-size:18px;letter-spacing:1px">${stars(n)}</span>`:`<span class="muted">not rated</span>`}</div>`; }).join('')}
   </div>
-  <div class="row" style="gap:8px;margin-top:8px">
-    ${FEATURES.shop?`<button class="btn ghost sm" style="flex:1" data-act="shopadd" data-v="${r.id}">${ic('bag',15)}Add to shopping list</button>`:''}
-    <button class="btn ghost sm" ${FEATURES.shop?'':'style="flex:1" '}data-act="edit" data-v="${r.id}">${ic('pencil',15)}Edit</button>
-    <button class="btn ghost sm" data-act="sheet" data-v="del" style="color:var(--danger)" aria-label="Delete">${ic('trash',15)}</button>
+  <div class="row" style="gap:8px;margin:6px 0 4px">
+    ${r.method.length&&!r.needsMethod?`<button class="btn" style="flex:1" data-act="cookmode" data-v="${r.id}">${ic('chef',18)}Cook mode</button>`:''}
+    <button class="btn ghost" style="${r.method.length&&!r.needsMethod?'width:auto;padding:12px 16px':'flex:1'}" data-act="edit" data-v="${r.id}">${ic('pencil',16)}Edit</button>
+    <button class="btn ghost" style="width:auto;padding:12px 14px" data-act="sheet" data-v="more" aria-label="More options">${ic('more',18)}</button>
   </div>
   <div class="row between" style="margin:18px 0 6px"><h2 style="margin:0">Ingredients</h2>
     <div class="row" style="gap:6px"><button class="chip" data-act="serve" data-v="-1">−</button><b>${cur}</b><button class="chip" data-act="serve" data-v="1">+</button><span class="muted">serves</span></div></div>
@@ -521,7 +533,7 @@ function viewDetail(r){
   <h2>Notes</h2>
   <div class="field"><label>Notes for everyone in the book</label><textarea data-in="note" placeholder="Tweaks, swaps, tips…">${esc(r.note||'')}</textarea><div class="muted" style="font-size:13px;margin-top:4px">Everyone in the book can see and edit this. Saves as you type.</div></div>
   <h2>Comments</h2>
-  ${r.comments.map((c,ix)=>`<div class="bubble ${USERS[c.who].cls}"><div class="h">${USERS[c.who].name}</div>${esc(c.text)}<div class="rx">${REACTS.map(e=>{const w=(c.reacts[e]||[]);return `<button class="${w.includes(me)?'mine':''}" data-act="rxc" data-c="${ix}" data-e="${e}">${e}${w.length?' '+w.length:''}</button>`}).join('')}</div></div>`).join('') || '<div class="muted">No comments yet.</div>'}
+  ${r.comments.map((c,ix)=>`<div class="bubble ${USERS[c.who].cls}"><div class="h">${esc(USERS[c.who].name)}</div>${esc(c.text)}<div class="rx">${REACTS.map(e=>{const w=(c.reacts[e]||[]);return `<button class="${w.includes(me)?'mine':''}" data-act="rxc" data-c="${ix}" data-e="${e}">${e}${w.length?' '+w.length:''}</button>`}).join('')}</div></div>`).join('') || '<div class="muted">No comments yet.</div>'}
   <div class="row" style="margin-top:8px"><input id="cmt" class="search" style="flex:1;margin:0" placeholder="Add a comment…" data-in="cmt" value="${esc(S.commentDraft)}"><button class="btn sm" data-act="postc">Post</button></div>
   <div style="height:20px"></div>`;
 }
@@ -555,10 +567,11 @@ function viewPlan(){
   return `<h2 style="margin-top:6px">This week</h2><div class="muted" style="margin-bottom:10px">Tap a slot to pick a recipe from the recipe book.</div>
   <button class="btn ghost" data-act="planshop" style="margin-bottom:10px">${ic('bag',16)}Add this week's meals to the shopping list</button>
   ${DAYS.map((d,di)=>`<div class="plan-day ${di===TODAY_IDX?'today':''}"><b>${d}${di===TODAY_IDX?' · today':''}</b>
-   ${SLOTS.map(s=>{const id=plan[d+'-'+s]; const r=id&&byId(id); return `<div class="slot"><span class="lbl">${s}</span>${r?`<button class="pick" data-act="open" data-v="${r.id}">${r.emoji} ${esc(r.title)}</button><button data-act="planrm" data-k="${d}-${s}" class="muted" aria-label="Remove" style="padding:8px;margin:-8px -6px">${ic('x',15)}</button>`:`<button class="pick empty" data-act="planpick" data-k="${d}-${s}">+ Add</button>`}</div>`}).join('')}</div>`).join('')}`;
+   ${SLOTS.map(s=>{const id=plan[d+'-'+s]; const r=id&&byId(id); return `<div class="slot"><span class="lbl">${s}</span>${r?`<button class="pick" data-act="open" data-v="${r.id}">${esc(r.emoji)} ${esc(r.title)}</button><button data-act="planrm" data-k="${d}-${s}" class="muted" aria-label="Remove" style="padding:8px;margin:-8px -6px">${ic('x',15)}</button>`:`<button class="pick empty" data-act="planpick" data-k="${d}-${s}">+ Add</button>`}</div>`}).join('')}</div>`).join('')}`;
 }
 
 function stars(n){ const k=Math.round(n); return `<span role="img" aria-label="${k} out of 5 stars">${'★'.repeat(k)+'☆'.repeat(5-k)}</span>`; }
+const isLinkOnly=r=>!r.ingredients.length&&!r.method.length;
 function needsWork(r){ return !!r.needsMethod||!r.ingredients.length||!r.method.length; }
 function whyTodo(r){ if(!r.ingredients.length&&!r.method.length) return 'Only the link is saved so far'; if(!r.method.length||r.needsMethod) return 'No method yet'; return 'No ingredients yet'; }
 function viewTodo(){
@@ -768,6 +781,14 @@ function viewSheet(){
       : `<h3>Nothing to add</h3><div class="muted" style="margin-bottom:14px">${esc(x.file)} has ${x.total} recipe${x.total===1?'':'s'}, and they are all in this book already (or in Recently deleted).</div>
          <div class="row"><button class="btn" data-act="closesheet">OK</button></div>`;
   }
+  if(s==='more'&&r){
+    inner=`<h3>${esc(r.title)}</h3><div style="display:flex;flex-direction:column;gap:8px">
+    <label for="photoin" class="btn ghost" data-act="closesheet">${ic('camera',16)}${r.photo?'Change photo':'Add a photo'}</label>
+    ${r.photo?`<button class="btn ghost" data-act="photorm">${ic('image',16)}Remove photo</button>`:''}
+    ${FEATURES.shop?`<button class="btn ghost" data-act="shopadd" data-v="${r.id}">${ic('bag',16)}Add to shopping list</button>`:''}
+    ${FEATURES.plan?`<button class="btn ghost" data-act="sheet" data-v="planadd">${ic('calendar',16)}Add to plan</button>`:''}
+    <button class="btn ghost" style="color:var(--danger)" data-act="sheet" data-v="del">${ic('trash',16)}Delete recipe</button></div>`;
+  }
   if(s==='del'&&r){
     inner=`<h3>Delete ‘${esc(r.title)}’?</h3><div class="muted" style="margin-bottom:14px">It leaves the recipe book for everyone, but stays in ‘Recently deleted’ in Settings for 7 days so it can be added again.</div>
     <div class="row"><button class="btn ghost" data-act="closesheet">Keep it</button><button class="btn" style="background:#b3261e;color:#fff" data-act="delyes">Delete</button></div>`;
@@ -846,7 +867,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const a=el.dataset.act, v=el.dataset.v, me=S.me;
   const r=S.view?byId(S.view):null;
-  if(a==='photorm'&&r){ removePhoto(r.photo); r.photo=null; toast('Photo removed'); render(); return; }
+  if(a==='photorm'&&r){ removePhoto(r.photo); r.photo=null; S.sheet=null; toast('Photo removed'); render(); return; }
   if(a==='closesheet-bg'){ if(e.target===el){S.sheet=null;render();} return; }
   if(a==='chk'||a==='shopchk'){ return; }
   if(a==='retryonline'){ location.reload(); return; }
@@ -907,6 +928,7 @@ document.addEventListener('click',e=>{
         .catch(e=>{ au.err=friendly(e); }).finally(()=>{ au.busy=false; render(); }); return;}
     case 'signout': S.sheet=null; sb.auth.signOut().then(()=>{},()=>{}); return;
     case 'tab': S.tab=v; S.view=null; if(v!=='add') S.add.draft=null; break;
+    case 'retrysave': queueSync(); toast('Trying to save…'); return;
     case 'open': S.retScroll={tab:S.tab,top:($('#main')||{}).scrollTop||0}; S.view=+v; break;
     case 'back': S.view=null; break;
     case 'sheet': S.sheet=v; if(v!=='shortcut') S.share=null; break;
@@ -1134,7 +1156,7 @@ async function pushRecipe(b,r,isDel){
 async function syncNow(){
   if(!sb||!S.me||S.offline) return;
   if(syncBusy){ syncAgain=true; return; }
-  syncBusy=true;
+  syncBusy=true; let ok=true;
   try{
     syncOut();
     for(const b of S.books){
@@ -1147,8 +1169,10 @@ async function syncNow(){
       for(const r of [...b.recipes]) await pushRecipe(b,r,false);
       for(const t of [...b.trash]) await pushRecipe(b,t.r,true);
     }
-  }catch(e){ console.warn('save failed, will retry',e); setTimeout(queueSync,5000); }
+    if(S.unsaved){ S.unsaved=false; render(); queueReload(); }   // caught up: show the banner off and pick up anything missed
+  }catch(e){ ok=false; console.warn('save failed, will retry',e); setTimeout(queueSync,5000); if(!S.unsaved){ S.unsaved=true; render(); } }
   finally{ syncBusy=false; if(syncAgain){ syncAgain=false; queueSync(); } }
+  return ok;
 }
 
 // ----- live updates from the other phones -----
@@ -1174,6 +1198,7 @@ function onRecipeChange(p){
     const isDel=!!row.deleted_at, norm=normPayload(row);
     const r=b.recipes.find(x=>x.sid===row.id), t=b.trash.find(x=>x.r.sid===row.id), cur=r||(t&&t.r);
     if(cur&&saved.rec.get(row.id)===norm&&saved.del.get(row.id)===isDel) return;   // that's just our own save coming back
+    if(cur&&S.unsaved&&saved.rec.get(row.id)!==canon(strip(cur))) return;   // keep my unsaved edit; it is sent as soon as saving works
     const target=cur?applyRow(cur,row):Object.assign(recFromRow(row),{id:++nid});
     saved.rec.set(row.id,norm); saved.del.set(row.id,isDel);
     if(r&&isDel){ b.recipes.splice(b.recipes.indexOf(r),1); b.trash.unshift({r:target,by:row.deleted_by,day:S.day,slots:[]}); if(S.view===target.id) S.view=null; }
@@ -1186,7 +1211,7 @@ function queueReload(){
   clearTimeout(loadTimer);
   loadTimer=setTimeout(async()=>{
     if(!sb||!S.me) return;
-    try{ await syncNow(); const dropped=await loadAll();
+    try{ const ok=await syncNow(); if(ok===false||S.unsaved) return; const dropped=await loadAll();
       if(dropped.length&&!S.leaving) S.notice[S.me]='You were removed from ‘'+dropped[0].name+'’.';
       renderKeepFocus();
     }catch(e){ console.warn('reload failed',e); }

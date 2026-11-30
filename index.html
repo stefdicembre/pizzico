@@ -416,6 +416,7 @@ const filterCount = ()=>Object.values(S.f).reduce((a,b)=>a+b.length,0);
 
 // ---------- render ----------
 let demoOpen=window.matchMedia('(min-width:500px)').matches;
+let lastScreenKey=null; // scroll resets to the top whenever the screen (tab or recipe) changes
 function render(){
   if(!S.me){ applyLook(); $('#demo').style.display='none'; $('#bookchip').style.display='none'; $('#bookbtn').style.display='none'; $('#nav').innerHTML=''; $('#main').innerHTML=viewSignIn(); $('#overlay').innerHTML=S.toast?`<div class="toast" role="status" aria-live="polite">${esc(S.toast)}</div>`:''; a11yPass(); return; }
   if(active!==curBook()) loadBook();
@@ -427,11 +428,11 @@ function render(){
   const tabs=[['library','bookOpen','Ricette'],['cant','fridge','Frigo'],['add','plus','Add'],['todo','clipboard','Da fare'],['favs','heart','Preferiti'],...(FEATURES.plan?[['plan','calendar','Piano']]:[]),...(FEATURES.shop?[['shop','bag','Spesa']]:[])];
   const shopLeft=S.shop.filter(i=>!i.done).length, todoLeft=recipes.filter(needsWork).length;
   $('#nav').innerHTML = !member ? '' : tabs.map(([k,i,l])=>`<button class="${k==='add'?'add':''} ${S.tab===k&&!S.view?'on':''}" data-act="tab" data-v="${k}" style="position:relative" ${k==='add'?'aria-label="Add a recipe"':''} ${S.tab===k&&!S.view?'aria-current="page"':''}><span class="ic">${ic(i,k==='add'?26:23,'')}</span>${k==='add'?'':l}${k==='shop'&&shopLeft?`<i class="badge">${shopLeft}</i>`:''}${k==='todo'&&todoLeft?`<i class="badge">${todoLeft}</i>`:''}</button>`).join('');
-  const main=$('#main'); const scroll=main.scrollTop;
+  const main=$('#main'); const screenKey=S.view?'v'+S.view:S.tab; const sameScreen=(screenKey===lastScreenKey); const prevScreenKey=lastScreenKey; lastScreenKey=screenKey; let scroll=sameScreen?main.scrollTop:0; if(!sameScreen&&!S.view&&/^v/.test(prevScreenKey||'')&&S.retScroll&&S.retScroll.tab===S.tab){ scroll=S.retScroll.top; S.retScroll=null; }
   const nb=S.notice[S.me]?`<div class="note" style="display:flex;gap:8px;justify-content:space-between"><span>${esc(S.notice[S.me])}</span><button data-act="dismissnotice" aria-label="Dismiss" style="padding:6px;margin:-6px">${ic('x',16)}</button></div>`:'';
   const ob=S.offline&&member?`<div class="note" role="status" style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span><b>Offline.</b> Showing your recipes as of ${esc(snapWhen())}. You can read, search and cook; adding and editing need a connection.</span><button data-act="retryonline" style="padding:8px;margin:-8px;font-weight:700;color:var(--accent)">Try again</button></div>`:'';
   main.innerHTML = ob + nb + (!member ? viewOnboard() : S.view ? viewDetail(byId(S.view)) : (({library:viewLibrary,cant:viewCant,add:viewAdd,plan:viewPlan,shop:viewShop,trash:viewTrash,todo:viewTodo,favs:viewFavs})[S.tab]||viewLibrary)());
-  main.scrollTop = scroll;
+  main.style.scrollBehavior='auto'; main.scrollTop = scroll; main.style.scrollBehavior='';
   if(S.scrollTo){ const w=S.scrollTo; S.scrollTo=null; main.scrollTop=0; if(w==='met'){ const t=main.querySelector('[data-in=d_met]'); if(t){ t.scrollIntoView({block:'center'}); try{t.focus({preventScroll:true});}catch(e){} } } }
   $('#overlay').innerHTML = (member&&S.sheet?viewSheet():'') + (S.cook?viewCook():'') + (S.toast?`<div class="toast" role="status" aria-live="polite">${esc(S.toast)}${S.toastUndo?` <button data-act="undodel" style="margin:-8px -6px -8px 6px;padding:8px 6px;color:var(--toast-link);font-weight:700">Undo</button>`:''}</div>`:'');
   a11yPass();
@@ -906,7 +907,7 @@ document.addEventListener('click',e=>{
         .catch(e=>{ au.err=friendly(e); }).finally(()=>{ au.busy=false; render(); }); return;}
     case 'signout': S.sheet=null; sb.auth.signOut().then(()=>{},()=>{}); return;
     case 'tab': S.tab=v; S.view=null; if(v!=='add') S.add.draft=null; break;
-    case 'open': S.view=+v; break;
+    case 'open': S.retScroll={tab:S.tab,top:($('#main')||{}).scrollTop||0}; S.view=+v; break;
     case 'back': S.view=null; break;
     case 'sheet': S.sheet=v; if(v!=='shortcut') S.share=null; break;
     case 'closesheet': S.sheet=null; S.share=null; break;

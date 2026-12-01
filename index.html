@@ -128,7 +128,9 @@ h2{font-size:18px;margin:18px 0 8px}
 .dtext h1{margin:0;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
 .dsrc{font-size:13px;margin:4px 0 0}
 .favbtn.icon{width:44px;height:44px;padding:0;justify-content:center;flex:none}
-.dstats{font-size:14px;color:var(--muted);margin:2px 0 4px}
+.dstats{font-size:14px;color:var(--muted);margin:2px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dstats .dl{min-width:0}
+.dstats .dr{margin-left:auto;white-space:nowrap}
 .ratelink{color:var(--accent);font-weight:600;font-size:14px;padding:8px 0;margin:-8px 0}
 .rrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:2px 0 8px}
 .rrow .rwho{display:flex;align-items:center;gap:6px;font-size:14px}
@@ -510,8 +512,8 @@ function viewDetail(r){
   ${(!r.method.length&&!r.ingredients.length)?`<div class="note">${ic('link',14)} Only the link is saved so far. Tap Edit to add the ingredients and steps.</div>`:''}
   ${(()=>{const t=[...r.meals.map(t=>`<span class="tag">${esc(t)}</span>`),...r.mains.map(t=>`<span class="tag alt">${esc(t)}</span>`),...r.diets.map(t=>`<span class="tag alt">${esc(t)}</span>`),r.cuisine?`<span class="tag cu">${esc(r.cuisine)}</span>`:'',...r.custom.map(t=>`<span class="tag cs">#${esc(t)}</span>`)].join(''); return t?`<div>${t}</div>`:''})()}
   ${(()=>{const parts=[]; if(!isLinkOnly(r)){ parts.push(fmtTime(r.time), esc(r.effort), 'Serves '+cur); } const av=avgStars(r), mine=(r.ratings||{})[me]||0;
-    parts.push(av?`<button class="ratelink" data-act="sheet" data-v="rate" aria-label="Rated ${av.toFixed(1)} out of 5. Open ratings">${av.toFixed(1)} ★</button>${mine?'':` · <button class="ratelink" data-act="sheet" data-v="rate">Rate this</button>`}`:`<button class="ratelink" data-act="sheet" data-v="rate">Rate this</button>`);
-    return `<div class="dstats">${parts.join(' · ')}</div>`})()}
+    const right=av?`<button class="ratelink" data-act="sheet" data-v="rate" aria-label="Rated ${av.toFixed(1)} out of 5. Open ratings">${av.toFixed(1)} ★</button>${mine?'':` · <button class="ratelink" data-act="sheet" data-v="rate">Rate this</button>`}`:`<button class="ratelink" data-act="sheet" data-v="rate">Rate this</button>`;
+    return `<div class="dstats"><span class="dl">${parts.join(' · ')}</span><span class="dr">${right}</span></div>`})()}
   <div class="row" style="gap:8px;margin:8px 0 4px;align-items:center">
     ${r.method.length&&!r.needsMethod?`<button class="btn" style="flex:1" data-act="cookmode" data-v="${r.id}">${ic('chef',18)}Cook mode</button>`:''}
     <button class="btn sm ${r.method.length&&!r.needsMethod?'ghost':''}" data-act="edit" data-v="${r.id}">${ic('pencil',15)}Edit</button>
